@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FATE — Панель администратора</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="admin-body">
+
+<div class="bg">
+    <div class="bg__noise"></div>
+    <div class="bg__orb bg__orb--1"></div>
+    <div class="bg__orb bg__orb--2"></div>
+</div>
+
+<header class="topbar">
+    <a th:href="@{/main}" class="topbar__logo">FATE</a>
+    <nav class="topbar__nav">
+        <a th:href="@{/main}" class="topbar__link">Главная</a>
+        <a th:href="@{/feed}" class="topbar__link">Лента</a>
+        <a th:href="@{/divination}" class="topbar__link">Гадание</a>
+        <a th:href="@{/encyclopedia}" class="topbar__link">Справочник</a>
+        <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin}" class="topbar__link">Админ</a>
+    </nav>
+
+    <div class="topbar__side">
+        <button class="mode" id="themeBtn" aria-label="Сменить тему"></button>
+        <a th:href="@{/profile}" class="account" title="Личный кабинет">
+            <span class="account__avatar" id="avatarFrame">
+                <img th:src="@{'/images/' + ${currentUser != null && currentUser.avatarPath != null ? currentUser.avatarPath : 'defavatar.png'}}"
+                     alt="Аватар"
+                     class="account__img"
+                     id="navbarAvatarImg">
+                <span class="account__letter"
+                      th:text="${username != null && !username.isEmpty()} ? ${#strings.substring(username,0,1).toUpperCase()} : 'A'">A</span>
+            </span>
+        </a>
+    </div>
+
+</header>
+
+<main class="shell admin-shell">
+
+    <div class="admin-head">
+        <h1 class="admin-head__title">Панель администратора</h1>
+        <p class="admin-head__sub">Управление пользователями, жалобами ленты, колодой Таро и нейросетью</p>
+    </div>
+
+    <!-- 4 карточки статистики -->
+    <section class="metrics-row">
+        <div class="metric-card">
+            <span class="metric-title">Пользователи</span>
+            <span class="metric-number" id="stat-users">—</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-title">Публикации</span>
+            <span class="metric-number" id="stat-posts">—</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-title">Новые жалобы</span>
+            <span class="metric-number text-err" id="stat-reports">0</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-title">Стабильность AI</span>
+            <span class="metric-number" id="stat-ai">—</span>
+        </div>
+    </section>
+
+    <!-- Вкладки -->
+    <nav class="work-tabs">
+        <button type="button" class="work-tab active" data-tab="usersTab">Пользователи</button>
+        <button type="button" class="work-tab" data-tab="postsTab">Посты и настройки ленты</button>
+        <button type="button" class="work-tab" data-tab="reportsTab">Жалобы <span id="reportsTabBadge" class="tab-counter" style="display: none;">0</span></button>
+        <button type="button" class="work-tab" data-tab="cardsTab">Справочник карт</button>
+        <button type="button" class="work-tab" data-tab="aiTab">Статистика и ошибки AI</button>
+    </nav>
+
+    <!-- 1. ПОЛЬЗОВАТЕЛИ -->
+    <section id="usersTab" class="tab-panel active">
+        <div class="panel-toolbar">
+            <input type="text" id="userSearchInput" class="admin-input" placeholder="Поиск по логину или email...">
+        </div>
+        <div id="usersListContainer" class="data-list"></div>
+    </section>
+
+    <!-- 2. ПОСТЫ И ЛИМИТ СИМВОЛОВ -->
+    <section id="postsTab" class="tab-panel">
+        <div class="settings-strip">
+            <div class="settings-strip__info">
+                <strong>Лимит символов в посте ленты</strong>
+                <span>Максимальная длина публикации при создании поста пользователями</span>
+            </div>
+            <div class="settings-strip__controls">
+                <input type="number" id="postLengthLimitInput" class="admin-input admin-input--sm" min="100" max="10000" value="1200">
+                <button type="button" class="admin-btn admin-btn--gold" id="savePostLimitBtn" onclick="saveFeedSettings()">Сохранить лимит</button>
+            </div>
+        </div>
+
+        <div class="panel-toolbar">
+            <input type="text" id="postSearchInput" class="admin-input" placeholder="Поиск по автору или тексту...">
+        </div>
+        <div id="postsListContainer" class="data-list"></div>
+    </section>
+
+    <!-- 3. ЖАЛОБЫ ИЗ ЛЕНТЫ -->
+    <section id="reportsTab" class="tab-panel">
+        <div class="panel-toolbar panel-toolbar--split">
+            <div class="toolbar-group">
+                <input type="text" id="reportSearchInput" class="admin-input" placeholder="Поиск по автору, отправителю или тексту...">
+                <select id="reportStatusFilter" class="admin-select">
+                    <option value="OPEN">Ожидают решения</option>
+                    <option value="ALL">Все жалобы</option>
+                    <option value="RESOLVED">Рассмотренные</option>
+                    <option value="DISMISSED">Отклонённые</option>
+                </select>
+            </div>
+            <div class="toolbar-group">
+                <button type="button" class="admin-btn" onclick="loadReports()">Обновить список</button>
+            </div>
+        </div>
+        <div id="reportsListContainer" class="data-list"></div>
+    </section>
+
+    <!-- 4. СПРАВОЧНИК КАРТ -->
+    <section id="cardsTab" class="tab-panel">
+        <div class="panel-toolbar">
+            <input type="text" id="cardSearchInput" class="admin-input" placeholder="Поиск карты по названию...">
+        </div>
+        <div id="cardsListContainer" class="data-list"></div>
+    </section>
+
+    <!-- 5. СТАТИСТИКА AI -->
+    <section id="aiTab" class="tab-panel">
+        <div class="metrics-row metrics-row--compact">
+            <div class="metric-card">
+                <span class="metric-title">Всего запросов</span>
+                <span class="metric-number" id="ai-total">0</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-title">Успешно</span>
+                <span class="metric-number text-ok" id="ai-success">0</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-title">Ошибок</span>
+                <span class="metric-number text-err" id="ai-failed">0</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-title">Среднее время</span>
+                <span class="metric-number" id="ai-latency">0 мс</span>
+            </div>
+        </div>
+
+        <div class="panel-toolbar panel-toolbar--split">
+            <div class="toolbar-group">
+                <input type="text" id="aiLogSearchInput" class="admin-input" placeholder="Поиск по модулю или ошибке...">
+                <select id="aiStatusFilter" class="admin-select">
+                    <option value="ALL">Все статусы</option>
+                    <option value="ERROR">Только ошибки</option>
+                    <option value="SUCCESS">Только успешные</option>
+                </select>
+            </div>
+            <div class="toolbar-group">
+                <button type="button" class="admin-btn" onclick="loadAiDiagnostics()">Обновить</button>
+                <button type="button" class="admin-btn admin-btn--gold" id="pingAiBtn" onclick="testAiConnection()">Проверить связь с AI</button>
+                <button type="button" class="admin-btn admin-btn--danger" onclick="clearAiLogs()">Сбросить логи</button>
+            </div>
+        </div>
+
+        <div class="ai-info-bar">
+            <div>Модель: <strong id="ai-model-name">—</strong></div>
+            <div>Эндпоинт: <strong id="ai-endpoint-url">—</strong></div>
+            <div>Гороскопов в кэше: <strong id="ai-cache-size">0</strong></div>
+        </div>
+
+        <div id="aiLogsListContainer" class="data-list"></div>
+    </section>
+
+</main>
+
+<!-- МОДАЛКА ПОЛЬЗОВАТЕЛЯ -->
+<div id="userProfileModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-box">
+        <div class="modal-top">
+            <h3>Управление пользователем</h3>
+            <button type="button" class="modal-x" onclick="closeUserModal()">&times;</button>
+        </div>
+        <div id="userProfileBody" class="modal-content"></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА РАЗБОРА ЖАЛОБЫ -->
+<div id="reportDetailModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-box modal-box--wide">
+        <div class="modal-top">
+            <h3 id="reportModalTitle">Рассмотрение жалобы</h3>
+            <button type="button" class="modal-x" onclick="closeReportDetailModal()">&times;</button>
+        </div>
+        <div id="reportModalBody" class="modal-content"></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА КОММЕНТАРИЕВ -->
+<div id="commentsModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-box">
+        <div class="modal-top">
+            <h3 id="modalPostTitle">Комментарии</h3>
+            <button type="button" class="modal-x" onclick="closeCommentsModal()">&times;</button>
+        </div>
+        <div id="modalCommentsList" class="modal-content"></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА РЕДАКТИРОВАНИЯ КАРТЫ -->
+<div id="cardEditModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-box modal-box--wide">
+        <div class="modal-top">
+            <h3 id="modalCardTitle">Редактирование карты</h3>
+            <button type="button" class="modal-x" onclick="closeCardModal()">&times;</button>
+        </div>
+        <div class="modal-content">
+            <div class="form-group">
+                <label for="editCardName">Название карты (RU)</label>
+                <input type="text" id="editCardName" class="admin-input admin-input--full">
+            </div>
+            <div id="editCardInterpretations"></div>
+            <div class="modal-footer">
+                <button type="button" class="admin-btn" onclick="closeCardModal()">Отмена</button>
+                <button type="button" class="admin-btn admin-btn--gold" onclick="saveCardChanges()">Сохранить изменения</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛКА ПОДТВЕРЖДЕНИЯ -->
+<div id="confirmModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-box modal-box--narrow">
+        <div class="modal-top">
+            <h3 id="confirmTitle">Подтверждение</h3>
+            <button type="button" class="modal-x" onclick="closeConfirmModal()">&times;</button>
+        </div>
+        <div class="modal-content">
+            <p id="confirmMessage" class="confirm-text"></p>
+            <div class="modal-footer">
+                <button type="button" class="admin-btn" onclick="closeConfirmModal()">Отмена</button>
+                <button type="button" id="confirmOkBtn" class="admin-btn admin-btn--danger">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛКА ДЕТАЛЕЙ ЛОГА AI -->
+<div id="aiLogModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-box modal-box--wide">
+        <div class="modal-top">
+            <h3 id="aiLogModalTitle">Детали обращения к AI</h3>
+            <button type="button" class="modal-x" onclick="closeAiLogModal()">&times;</button>
+        </div>
+        <div id="aiLogModalBody" class="modal-content"></div>
+        <div class="modal-footer">
+            <button type="button" class="admin-btn admin-btn--gold" onclick="closeAiLogModal()">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<div id="adminToast" class="admin-toast"></div>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

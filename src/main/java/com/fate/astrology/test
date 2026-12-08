@@ -1,0 +1,20 @@
+### Шаг 1: Авторизация в системе (Вход по Email)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "arinauvzik@gmail.com",
+  "password": "11111111"
+}
+
+> {%
+  // Этот скрипт автоматически сохранит токен или сессию для следующего запроса
+  client.global.set("auth_cookie", response.headers.valuesOf("Set-Cookie")[0]);
+%}
+
+###
+
+### Шаг 2: Проверка Главной страницы
+GET http://localhost:8080/api/main
+Accept: application/json
+Cookie: {{auth_cookie}}

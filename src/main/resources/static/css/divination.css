@@ -1,0 +1,705 @@
+/* =========================================================
+   FATE — Modern Editorial Divination (Full CSS)
+   ========================================================= */
+
+.div-page {
+    padding-top: 44px;
+    padding-bottom: 90px;
+}
+
+.div-error {
+    margin-bottom: 28px;
+    padding: 14px 20px;
+    border-left: 2px solid #ef4444;
+    background: rgba(239, 68, 68, 0.08);
+    color: #fca5a5;
+    font-size: 15px;
+}
+
+body.light-theme .div-error {
+    color: #b91c1c;
+}
+
+/* =========================================================
+   SPLIT STUDIO LAYOUT (LEFT FORM + RIGHT INTERACTIVE FAN)
+   ========================================================= */
+.div-studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 64px;
+    min-height: 70vh;
+}
+
+.div-studio__title {
+    font-family: var(--font-serif);
+    font-size: clamp(50px, 7vw, 88px);
+    font-weight: 500;
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 38px;
+}
+
+.div-studio__title em {
+    font-style: italic;
+    background: linear-gradient(100deg, var(--gold), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* =========================================================
+   CLEAN EDITORIAL FORM CONTROLS
+   ========================================================= */
+.div-form {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.div-group__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.div-group__label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+
+.div-group__counter {
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+/* =========================================================
+   1. ФОРМАТ РАСКЛАДА (БЕЗ ПРЯМОУГОЛЬНИКОВ И РАМОК)
+   ========================================================= */
+.editorial-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+}
+
+.ed-tab {
+    position: relative;
+    cursor: pointer;
+}
+
+.ed-tab input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ed-tab__inner {
+    position: relative;
+    display: inline-block;
+    padding: 4px 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    transition: color 0.25s ease;
+}
+
+.ed-tab__inner::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -11px;
+    height: 1.5px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-tab:hover .ed-tab__inner {
+    color: var(--text-2);
+}
+
+.ed-tab input:checked + .ed-tab__inner {
+    color: var(--gold);
+}
+
+.ed-tab input:checked + .ed-tab__inner::after {
+    transform: scaleX(1);
+}
+
+/* =========================================================
+   2. СФЕРЫ (ЧИСТАЯ СТРОКА БЕЗ КОРОБОК И ПЕРЕГОРОДОК)
+   ========================================================= */
+/* =========================================================
+   2. СФЕРЫ (ПЛАВНОЕ ПЕРЕКЛЮЧЕНИЕ БЕЗ РЕЗКИХ СКАЧКОВ)
+   ========================================================= */
+.editorial-index {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible;
+}
+
+.ed-index-item {
+    position: relative;
+    cursor: pointer;
+    border: none !important;
+}
+
+.ed-index-item input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ed-index-item span {
+    position: relative;
+    display: inline-block;
+    padding: 6px 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: var(--text-3);
+    transform: translateY(0) scale(1);
+    transform-origin: left center;
+    transition:
+            color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            text-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-index-item span::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition:
+            transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.35s ease;
+}
+
+
+.ed-index-item:hover span {
+    color: var(--text-2);
+    transform: translateY(-1px);
+}
+
+.ed-index-item input:checked + span {
+    font-style: italic;
+    color: var(--gold);
+    transform: translateY(-2px) scale(1.06);
+    text-shadow: 0 0 20px rgba(232, 192, 122, 0.4);
+}
+
+.ed-index-item input:checked + span::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+/* =========================================================
+   ПОЛЕ ВВОДА ВОПРОСА (ЧИСТАЯ НИЖНЯЯ ЛИНИЯ)
+   ========================================================= */
+.editorial-input {
+    width: 100%;
+    padding: 12px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line-2);
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 22px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.editorial-input::placeholder {
+    font-style: italic;
+    color: var(--text-3);
+}
+
+.editorial-input:focus {
+    border-bottom-color: var(--gold);
+}
+
+/* =========================================================
+   3. КНОПКА «РАЗЛОЖИТЬ КАРТЫ» (БЕЗ ПРЯМОУГОЛЬНОЙ ПЛАШКИ)
+   ========================================================= */
+.editorial-cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0 !important;
+    margin-top: 6px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.editorial-cta::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--gold);
+    transform: scaleX(0.35);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+.editorial-cta:hover {
+    color: var(--text);
+    text-shadow: 0 0 16px rgba(232, 192, 122, 0.45);
+}
+
+.editorial-cta:hover::after {
+    transform: scaleX(1);
+}
+
+.editorial-cta__arrow {
+    color: var(--gold);
+    font-size: 17px;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-cta:hover .editorial-cta__arrow {
+    transform: translateX(6px);
+}
+
+/* =========================================================
+   RIGHT STAGE: INTERACTIVE CARD FAN
+   ========================================================= */
+.div-studio__right {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 440px;
+}
+
+.fan-glow {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232, 192, 122, 0.14), rgba(167, 139, 250, 0.10) 50%, transparent 72%);
+    filter: blur(28px);
+    pointer-events: none;
+}
+
+.fan-deck {
+    position: relative;
+    width: 220px;
+    height: 340px;
+    perspective: 1200px;
+    transition: transform 0.25s ease-out;
+}
+
+.fan-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    border: 1px solid rgba(232, 192, 122, 0.32);
+    background:
+            linear-gradient(150deg, rgba(255, 255, 255, 0.06), transparent),
+            url("../images/cards/default.png") center / cover no-repeat,
+            var(--ink-2);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    transform-origin: 50% 90%;
+    transition:
+            transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.45s ease,
+            border-color 0.3s ease;
+}
+
+.fan-card__inner {
+    position: absolute;
+    inset: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(232, 192, 122, 0.25);
+    background: rgba(8, 7, 19, 0.62);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+body.light-theme .fan-card__inner {
+    background: rgba(251, 248, 241, 0.78);
+}
+
+.fan-card__roman {
+    font-family: var(--font-serif);
+    font-size: 36px;
+    color: var(--gold);
+}
+
+.fan-card__sub {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-2);
+}
+
+.fan-deck[data-count="1"] .fan-card--1 {
+    opacity: 0;
+    transform: rotate(-4deg) scale(0.94);
+    pointer-events: none;
+}
+
+.fan-deck[data-count="1"] .fan-card--2 {
+    z-index: 3;
+    transform: translateY(0) rotate(0deg);
+}
+
+.fan-deck[data-count="1"] .fan-card--3 {
+    opacity: 0;
+    transform: rotate(4deg) scale(0.94);
+    pointer-events: none;
+}
+
+.fan-deck[data-count="3"] .fan-card--1 {
+    opacity: 1;
+    z-index: 1;
+    transform: translateX(-68px) translateY(10px) rotate(-14deg);
+}
+
+.fan-deck[data-count="3"] .fan-card--2 {
+    opacity: 1;
+    z-index: 3;
+    transform: translateY(-8px) rotate(0deg);
+}
+
+.fan-deck[data-count="3"] .fan-card--3 {
+    opacity: 1;
+    z-index: 2;
+    transform: translateX(68px) translateY(10px) rotate(14deg);
+}
+
+.fan-caption {
+    margin-top: 28px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.fan-caption__sphere {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.fan-caption__mode {
+    font-size: 13px;
+    color: var(--text-3);
+}
+
+/* =========================================================
+   RESULT SCREEN
+   ========================================================= */
+.div-result {
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+.div-result__top {
+    margin-bottom: 44px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+}
+
+.div-result__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.div-badge {
+    position: relative;
+    display: inline-block;
+    padding: 4px 0;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    transition: color 0.25s ease;
+}
+
+.div-badge::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0.4);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.div-badge:hover {
+    color: var(--text);
+}
+
+.div-badge:hover::after {
+    transform: scaleX(1);
+}
+
+.div-hint {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--text-2);
+}
+.div-result__question {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(26px, 3.5vw, 40px);
+    line-height: 1.25;
+    color: var(--text);
+}
+.div-table {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 42px;
+    margin-bottom: 52px;
+}
+.div-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 230px;
+}
+.div-tarot-card {
+    width: 220px;
+    height: 345px;
+}
+.div-slot__meta {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.div-slot__meta.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+.div-slot__pos {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+.div-slot__name {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--gold);
+}
+.div-answer {
+    display: none;
+    opacity: 0;
+    transform: translateY(16px);
+    padding: 36px 40px;
+    border-left: 2px solid var(--gold);
+    border-radius: 0 20px 20px 0;
+    background:
+            linear-gradient(120deg, rgba(232, 192, 122, 0.06), rgba(167, 139, 250, 0.06)),
+            var(--ink-2);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.div-answer.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.div-answer__label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+.div-answer__text {
+    font-size: 17.5px;
+    line-height: 1.85;
+    color: var(--text-2);
+    white-space: pre-line;
+}
+.div-answer__foot {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.div-answer__foot .intro__action {
+    position: relative;
+    display: inline-block;
+    margin-top: 0;
+    padding: 4px 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    transition: color 0.25s ease;
+}
+
+.div-answer__foot .intro__action::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0.4);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.div-answer__foot .intro__action:hover {
+    color: var(--text);
+}
+
+.div-answer__foot .intro__action:hover::after {
+    transform: scaleX(1);
+}
+/* =========================================================
+LOADER
+========================================================= */
+.ai-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100001;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: color-mix(in srgb, var(--ink) 88%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+.ai-loader.active {
+    display: flex;
+}
+.ai-loader__box {
+    text-align: center;
+    max-width: 420px;
+}
+.ai-loader__spinner {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    border: 2px solid var(--line-2);
+    border-top-color: var(--gold);
+    border-right-color: var(--violet);
+    animation: aiSpin 1s linear infinite;
+}
+.ai-loader__title {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text);
+}
+.ai-loader__subtitle {
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--text-2);
+}
+@keyframes aiSpin {
+    to { transform: rotate(360deg); }
+}
+/* =========================================================
+RESPONSIVE
+========================================================= */
+@media (max-width: 960px) {
+    .div-studio {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        min-height: auto;
+    }
+    .div-studio__right {
+        min-height: 360px;
+    }
+}
+@media (max-width: 640px) {
+    .div-answer {
+        padding: 26px 20px;
+    }
+    .fan-deck[data-count="3"] .fan-card--1 {
+        transform: translateX(-44px) translateY(8px) rotate(-12deg);
+    }
+    .fan-deck[data-count="3"] .fan-card--3 {
+        transform: translateX(44px) translateY(8px) rotate(12deg);
+    }
+}

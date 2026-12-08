@@ -1,0 +1,21 @@
+{
+  "name": "FATE — Пространство Таро",
+  "short_name": "FATE",
+  "start_url": "/main",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080713",
+  "theme_color": "#080713",
+  "icons": [
+    {
+      "src": "/images/defavatar.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/defavatar.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

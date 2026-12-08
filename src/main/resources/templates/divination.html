@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FATE — ИИ-Расклад</title>
+
+  <!-- Настройки для установки приложения на рабочий стол (PWA) -->
+  <link rel="manifest" th:href="@{/manifest.json}">
+  <meta name="theme-color" content="#080713">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FATE">
+  <link rel="apple-touch-icon" th:href="@{/images/defavatar.png}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/main.css}">
+  <link rel="stylesheet" th:href="@{/css/divination.css}">
+</head>
+
+<body>
+
+<div class="bg">
+  <div class="bg__noise"></div>
+  <div class="bg__orb bg__orb--1"></div>
+  <div class="bg__orb bg__orb--2"></div>
+</div>
+
+<header class="topbar">
+  <a th:href="@{/main}" class="topbar__logo">FATE</a>
+
+  <nav class="topbar__nav">
+    <a th:href="@{/main}" class="topbar__link">Главная</a>
+    <a th:href="@{/feed}" class="topbar__link">Лента</a>
+    <a th:href="@{/divination}" class="topbar__link">Гадание</a>
+    <a th:href="@{/encyclopedia}" class="topbar__link">Справочник</a>
+    <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin}" class="topbar__link">Админ</a>
+  </nav>
+
+
+  <div class="topbar__side">
+    <button class="mode" id="themeBtn" aria-label="Сменить тему"></button>
+    <a th:href="@{/profile}" class="account" title="Профиль">
+            <span class="account__avatar" id="avatarFrame">
+                <img th:src="@{'/images/' + ${currentUser != null ? currentUser.avatarPath : 'defavatar.png'}}"
+                     alt="Аватар"
+                     class="account__img"
+                     id="navbarAvatarImg">
+                <span class="account__letter"
+                      th:text="${username != null && !username.isEmpty()} ? ${#strings.substring(username,0,1).toUpperCase()} : 'U'">U</span>
+            </span>
+    </a>
+    <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin}" class="topbar__admin">Админ</a>
+  </div>
+</header>
+
+<main class="shell div-page">
+
+  <div th:if="${errorMessage}" class="div-error" th:text="${errorMessage}"></div>
+
+  <!-- =========================================================
+       ЭКРАН 1: СОВРЕМЕННЫЙ SPLIT-ЭКРАН НАСТРОЙКИ РАСКЛАДА
+       ========================================================= -->
+  <section th:if="${result == null}" class="div-studio" id="setupSection">
+
+    <!-- Левая колонка: Типографика и чистая форма -->
+    <div class="div-studio__left">
+      <div class="intro__tag">
+        <span></span>
+        ТАРО · AI
+      </div>
+
+      <h1 class="div-studio__title">
+        Спроси<br>
+        <em>у колоды</em>
+      </h1>
+
+      <form th:action="@{/divination/predict}" method="post" id="divinationForm" class="div-form">
+        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <!-- 1. Формат расклада: компактный переключатель без I / III -->
+        <div class="div-group">
+          <span class="div-group__label">Формат расклада</span>
+          <div class="editorial-tabs">
+            <label class="ed-tab">
+              <input type="radio" name="cardCount" value="1"
+                     th:checked="${selectedCount == null or selectedCount == 1}">
+              <span class="ed-tab__inner">Одна карта</span>
+            </label>
+
+            <label class="ed-tab">
+              <input type="radio" name="cardCount" value="3"
+                     th:checked="${selectedCount == 3}">
+              <span class="ed-tab__inner">Три карты</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Контекст: компактная строка сфер без номеров 01-05 -->
+        <div class="div-group">
+          <span class="div-group__label">Сфера</span>
+          <div class="editorial-index">
+            <label class="ed-index-item">
+              <input type="radio" name="sphereType" value="LOVE"
+                     th:checked="${selectedSphere == null or selectedSphere == 'LOVE'}">
+              <span>Любовь</span>
+            </label>
+            <label class="ed-index-item">
+              <input type="radio" name="sphereType" value="CAREER"
+                     th:checked="${selectedSphere == 'CAREER'}">
+              <span>Карьера</span>
+            </label>
+            <label class="ed-index-item">
+              <input type="radio" name="sphereType" value="HEALTH"
+                     th:checked="${selectedSphere == 'HEALTH'}">
+              <span>Здоровье</span>
+            </label>
+            <label class="ed-index-item">
+              <input type="radio" name="sphereType" value="FINANCE"
+                     th:checked="${selectedSphere == 'FINANCE'}">
+              <span>Финансы</span>
+            </label>
+            <label class="ed-index-item">
+              <input type="radio" name="sphereType" value="OTHER"
+                     th:checked="${selectedSphere == 'OTHER'}">
+              <span>Другое</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Вопрос -->
+        <div class="div-group">
+          <div class="div-group__row">
+            <label class="div-group__label" for="userQuestionInput">Твой вопрос</label>
+            <span class="div-group__counter" id="charCounter"></span>
+          </div>
+          <textarea id="userQuestionInput"
+                    class="editorial-input"
+                    name="userQuestion"
+                    rows="2"
+                    placeholder="Опиши ситуацию своими словами..."
+                    required
+                    th:text="${userQuestion}"></textarea>
+        </div>
+
+        <div class="div-actions">
+          <button type="submit" class="editorial-cta">
+            <span class="editorial-cta__text">Разложить карты</span>
+          </button>
+        </div>
+      </form>
+
+    </div>
+
+    <!-- Правая колонка: Интерактивный веер карт, реагирующий на выбор -->
+    <div class="div-studio__right" id="interactiveFanStage">
+      <div class="fan-glow"></div>
+
+      <div class="fan-deck" id="fanDeck" data-count="1">
+        <div class="fan-card fan-card--1">
+          <div class="fan-card__inner">
+            <span class="fan-card__roman">I</span>
+            <span class="fan-card__sub">Прошлое</span>
+          </div>
+        </div>
+        <div class="fan-card fan-card--2">
+          <div class="fan-card__inner">
+            <span class="fan-card__roman">II</span>
+            <span class="fan-card__sub" id="fanMainLabel">Ответ карт</span>
+          </div>
+        </div>
+        <div class="fan-card fan-card--3">
+          <div class="fan-card__inner">
+            <span class="fan-card__roman">III</span>
+            <span class="fan-card__sub">Будущее</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fan-caption">
+        <span class="fan-caption__sphere" id="fanSphereCaption">Сфера: Любовь</span>
+        <span class="fan-caption__mode" id="fanModeCaption">Быстрый ответ · 1 карта</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ЭКРАН 2: РЕЗУЛЬТАТ РАСКЛАДА (SSR или AJAX)
+       ========================================================= -->
+  <section th:if="${result != null}" class="div-result" id="resultSection">
+    <div class="div-result__top">
+      <div class="div-result__meta">
+                <span class="div-badge" id="resultSphereBadge"
+                      th:text="${selectedSphere != null ? selectedSphere : 'РАСКЛАД'}"></span>
+        <span class="div-hint" id="flipCounter">
+                    Нажми на карты, чтобы открыть (0 / <span th:text="${result.cards.size()}">1</span>)
+                </span>
+      </div>
+      <h2 class="div-result__question"
+          th:if="${userQuestion != null and !userQuestion.isEmpty()}"
+          th:text="${userQuestion}"></h2>
+    </div>
+
+    <div class="div-table" id="cardsTable">
+      <div class="div-slot" th:each="card, iter : ${result.cards}">
+        <div class="card-object div-tarot-card"
+             onclick="flipTarotCard(this)"
+             th:classappend="${!card.direct} ? 'reversed' : ''">
+          <div class="card-object__aura"></div>
+          <div class="card-object__fog"></div>
+          <div class="card-object__inner">
+            <div class="card-object__side card-object__side--back"></div>
+            <div class="card-object__side card-object__side--front">
+              <img th:src="@{'/images/cards/' + ${card.id} + '.png'}"
+                   th:alt="${card.cardName}">
+            </div>
+          </div>
+        </div>
+
+        <div class="div-slot__meta">
+                    <span class="div-slot__pos"
+                          th:text="${result.cards.size() == 3 ?
+                                    (iter.index == 0 ? 'Прошлое' :
+                                     iter.index == 1 ? 'Настоящее' : 'Будущее') :
+                                    'Ответ'}"></span>
+          <strong class="div-slot__name"
+                  th:text="${card.cardName} + ${card.direct ? '' : ' (Перевёрнутая)'}"></strong>
+        </div>
+      </div>
+    </div>
+
+    <article class="div-answer" id="oraclePredictionPanel">
+      <div class="div-answer__label">
+        Интерпретация ИИ
+      </div>
+      <div class="div-answer__text" th:text="${result.aiResponse}"></div>
+      <div class="div-answer__foot">
+        <a th:href="@{/divination}" class="intro__action">
+          Новый расклад
+
+        </a>
+      </div>
+    </article>
+  </section>
+
+</main>
+
+<aside class="edge edge--left"><div class="edge__stars" id="leftStarsLayer"></div></aside>
+<aside class="edge edge--right"><div class="edge__stars" id="rightStarsLayer"></div></aside>
+
+<footer class="bottom">
+  <div class="bottom__inner">
+    <button type="button" id="privacyTrigger" class="bottom__privacy">
+      © 2026 FATE PROJECT. Все права защищены.
+    </button>
+    <div class="bottom__mark">Vot takau figna sobachka</div>
+  </div>
+</footer>
+
+<div id="privacyModal" class="sheet">
+  <div class="sheet__box">
+    <button type="button" id="closePrivacyModal" class="sheet__close" aria-label="Закрыть">&times;</button>
+    <h3 class="sheet__title">Политика конфиденциальности</h3>
+    <div class="sheet__body">
+      <p>
+        <strong>1. Защита данных и анонимность</strong><br>
+        Все ваши запросы и история раскладов строго конфиденциальны.
+        Данные не передаются третьим лицам и не используются в рекламных целях.
+      </p>
+
+      <p>
+        <strong>2. Обработка запросов</strong><br>
+        Текст вашего вопроса обрабатывается автоматически исключительно
+        для формирования ответа. Напрямую с вашими ситуациями никто не работает,
+        их обрабатывает локальное ИИ.
+      </p>
+
+      <p>
+        <strong>3. Безопасность аккаунта</strong><br>
+        Персональные данные авторизованных пользователей
+        (email, пароли, история) хранятся в защищённом виде.
+      </p>
+
+      <p><strong>4. Модерация и жалобы</strong><br>
+        Все публикации и комментарии проходят модерацию. Если вы заметили нарушение правил, вы можете скрыть автора из своей ленты или отправить жалобу через меню поста. Администраторы рассматривают каждое обращение и вправе удалить нарушающую публикацию или ограничить доступ к аккаунту.</p>
+    </div>
+  </div>
+</div>
+
+<div id="divinationLoader" class="ai-loader">
+  <div class="ai-loader__box">
+    <div class="ai-loader__spinner"></div>
+    <h3 class="ai-loader__title">Тасуем колоду</h3>
+    <p class="ai-loader__subtitle">ИИ связывает выпавшие карты с твоим вопросом...</p>
+  </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/divination.js}"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Активация аккаунта Fate</title>
+</head>
+<body style="background-color: #0b0914; color: #ffeed6; margin: 0; padding: 0; font-family: 'Times New Roman', serif;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0b0914; padding: 40px 20px;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" max-width="500" cellspacing="0" cellpadding="0"
+             style="background: rgba(12, 10, 20, 0.88); border: 1px solid rgba(166, 129, 59, 0.25); padding: 50px 40px; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);">
+        <tr>
+          <td align="center" style="padding-bottom: 25px;">
+            <h1 style="font-family: Georgia, serif; font-size: 3.5rem; letter-spacing: 10px; color: #ffe6b8; margin: 0; text-transform: uppercase;">FATE</h1>
+            <p style="font-family: Georgia, serif; font-size: 12px; letter-spacing: 4px; color: #644f8d; text-transform: uppercase; margin: 5px 0 0 0;">Узнай свою судьбу</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-size: 18px; line-height: 1.6; color: #ffeed6; text-align: center; padding-bottom: 30px;">
+            Приветствуем тебя, <span th:text="${username}" style="color: #ffe6b8; font-weight: bold;">Путник</span>.<br>
+            Твой путь начертан звёздами, но чтобы зарегистрироваться и активировать сайт, необходимо подтвердить свою электронную почту.
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding: 20px 0 35px 0;">
+            <!-- Ссылка генерируется динамически на бэкенде -->
+            <a th:href="${verifyUrl}"
+               style="display: inline-block; background: transparent; border: 1px solid #a6813b; color: #ffe6b8; font-family: Georgia, serif; padding: 18px 45px; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; text-decoration: none; transition: all 0.3s ease;">
+              Активировать аккаунт
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="border-top: 1px solid rgba(166, 129, 59, 0.15); padding-top: 25px; font-size: 12px; color: #8b88a0; font-style: italic;">
+            Если вы еще не регистрировались на сайте Fate, просто проигнорируйте это послание. Ссылка действительна 24 часа.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

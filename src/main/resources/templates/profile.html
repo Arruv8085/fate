@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FATE</title>
+    <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}"/>
+    <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : ''}"/>
+
+    <!-- Настройки для установки приложения на рабочий стол (PWA) -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="theme-color" content="#080713">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FATE">
+    <link rel="apple-touch-icon" th:href="@{/images/defavatar.png}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+</head>
+
+<body>
+
+<div class="bg">
+    <div class="bg__noise"></div>
+    <div class="bg__orb bg__orb--1"></div>
+    <div class="bg__orb bg__orb--2"></div>
+</div>
+
+<!-- Единая шапка из main.html -->
+<header class="topbar">
+    <a th:href="@{/main}" class="topbar__logo">FATE</a>
+
+    <nav class="topbar__nav">
+        <a th:href="@{/main}" class="topbar__link">Главная</a>
+        <a th:href="@{/feed}" class="topbar__link">Лента</a>
+        <a th:href="@{/divination}" class="topbar__link">Гадание</a>
+        <a th:href="@{/encyclopedia}" class="topbar__link">Справочник</a>
+        <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin}" class="topbar__link">Админ</a>
+    </nav>
+
+
+    <div class="topbar__side">
+        <button class="mode" id="themeBtn" aria-label="Сменить тему"></button>
+        <a th:href="@{/profile}" class="account" title="Личный кабинет">
+            <span class="account__avatar" id="avatarFrame">
+                <img th:src="@{'/images/' + ${currentUser != null ? currentUser.avatarPath : 'defavatar.png'}}"
+                     alt="Профиль"
+                     class="account__img"
+                     id="navbarAvatarImg">
+                <span class="account__letter"
+                      th:text="${username != null && !username.isEmpty()} ? ${#strings.substring(username,0,1).toUpperCase()} : 'U'">U</span>
+            </span>
+        </a>
+        <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin}" class="topbar__admin">Админ</a>
+    </div>
+</header>
+
+<main class="shell profile-shell">
+
+    <!-- =========================================================
+         ЛЕВАЯ КОЛОНКА: ПОРТРЕТ И ДОСЬЕ ИСКАТЕЛЯ
+         ========================================================= -->
+    <aside class="profile-header-panel">
+        <div class="profile-avatar-zone"
+             id="profileAvatarZoneBtn"
+             th:classappend="${currentUser.id.equals(profileUser.id)} ? 'is-editable' : ''">
+            <img th:src="@{'/images/' + ${profileUser.avatarPath != null ? profileUser.avatarPath : 'defavatar.png'}}"
+                 alt="Аватар"
+                 class="profile-avatar-img"
+                 id="profilePageAvatarImg">
+            <span class="profile-avatar-hint" th:if="${currentUser.id.equals(profileUser.id)}">Сменить аватарку</span>
+        </div>
+
+
+        <span class="profile-eyebrow">Профиль </span>
+        <h2 class="profile-name" th:text="${profileUser.username}">Искатель</h2>
+        <div class="profile-email"
+             th:if="${currentUser.id.equals(profileUser.id)}"
+             th:text="${profileUser.email}">user@example.com</div>
+        </div>
+
+        <!-- Строгая строка статистики -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" th:text="${myPosts != null ? myPosts.size() : 0}">0</div>
+                <div class="stat-label">Публикации</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${followersCount != null ? followersCount : 0}">0</div>
+                <div class="stat-label">Подписчики</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" th:text="${followingCount != null ? followingCount : 0}">0</div>
+                <div class="stat-label">Подписки</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value stat-value--date" th:text="${regDate}">25.10.2026</div>
+                <div class="stat-label">Создан</div>
+            </div>
+        </div>
+
+        <!-- Действия (Выход или Подписка) -->
+        <div class="profile-actions-row">
+            <a th:if="${currentUser.id.equals(profileUser.id)}"
+               th:href="@{/logout}"
+               class="profile-text-action profile-text-action--muted">Выйти из аккаунта</a>
+
+            <button th:if="${!currentUser.id.equals(profileUser.id)}"
+                    class="instagram-follow-btn profile-text-action"
+                    th:data-author-id="${profileUser.id}"
+                    th:classappend="${isFollowing} ? 'following-active' : ''"
+                    th:text="${isFollowing} ? 'Вы подписаны' : 'Подписаться'">
+            </button>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         ПРАВАЯ КОЛОНКА: СТЕНА, РЕПОСТЫ, ИСТОРИЯ ГАДАНИЙ
+         ========================================================= -->
+    <section class="profile-content-col">
+
+        <div class="profile-tabs-nav">
+            <button type="button" class="profile-tab-btn active-tab" id="showWallBtn">Лента</button>
+            <button type="button" class="profile-tab-btn" id="showRepostsBtn">Репосты</button>
+            <button type="button" class="profile-tab-btn" id="showHistoryBtn"
+                    th:if="${currentUser.id.equals(profileUser.id)}">История гаданий</button>
+        </div>
+
+        <!-- ВКЛАДКА 1: Стена -->
+        <div id="tab-wall" class="tab-content-block active-block">
+            <div class="history-section">
+                <h3 class="history-title">Публикации автора</h3>
+                <div th:if="${#lists.isEmpty(myPosts)}" class="history-empty">Публикаций пока нет...</div>
+
+                <div class="instagram-grid-container" th:if="${!#lists.isEmpty(myPosts)}">
+                    <div th:each="post : ${myPosts}" class="post-card-mystic">
+                        <p class="instagram-grid-text" th:text="${post.content}"></p>
+                        <div class="instagram-grid-meta">
+                            <span class="meta-item">
+                                <img th:src="@{/images/heart-icon.png}" class="fate-interaction-img" alt="Лайк">
+                                <th:block th:text="${post.likesCount}">0</th:block>
+                            </span>
+                            <span class="meta-item">
+                                <img th:src="@{/images/share-icon.png}" class="fate-interaction-img" alt="Репост">
+                                <th:block th:text="${post.sharesCount}">0</th:block>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: Репосты -->
+        <div id="tab-reposts" class="tab-content-block">
+            <div class="history-section">
+                <h3 class="history-title">Репосты</h3>
+                <div th:if="${#lists.isEmpty(myReposts)}" class="history-empty">Репостов пока нет...</div>
+
+                <div class="instagram-grid-container" th:if="${!#lists.isEmpty(myReposts)}">
+                    <div th:each="post : ${myReposts}" class="post-card-mystic">
+                        <div class="repost-author-tag" th:text="'Автор: @' + ${post.authorName}">@автор</div>
+                        <p class="instagram-grid-text" th:text="${post.content}"></p>
+                        <div class="instagram-grid-meta">
+                            <span class="meta-item">
+                                <img th:src="@{/images/heart-icon.png}" class="fate-interaction-img" alt="Лайк">
+                                <th:block th:text="${post.likesCount}">0</th:block>
+                            </span>
+                            <span class="meta-item">
+                                <img th:src="@{/images/share-icon.png}" class="fate-interaction-img" alt="Репост">
+                                <th:block th:text="${post.sharesCount}">0</th:block>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 3: История гаданий -->
+        <div id="tab-history" class="tab-content-block"
+             th:if="${currentUser.id.equals(profileUser.id)}">
+            <div class="history-section">
+                <h3 class="history-title">История гаданий</h3>
+                <div th:if="${#lists.isEmpty(historyRecords)}" class="history-empty">Раскладов пока нет...</div>
+
+                <div class="history-item"
+                     th:each="record : ${historyRecords}"
+                     th:attr="data-full-prediction=${record.fullPrediction != null ? record.fullPrediction : 'Послание звезд утеряно...'}">
+                    <div class="history-header">
+                        <span class="sphere-badge" th:text="${record.sphere}">Любовь · 3 карты</span>
+                        <span class="history-date" th:text="${record.date}">25.10.2026</span>
+                    </div>
+                    <div class="history-question" th:text="'«' + ${record.question} + '»'">Вопрос</div>
+                    <div class="history-cards-layout">
+                        <div class="mini-tarot-card" th:each="cDto : ${record.cards}">
+                            <div class="mini-card-frame" th:classappend="${!cDto.direct} ? 'is-reversed' : ''">
+                                <img th:src="@{|/images/cards/${cDto.id}.png|}" class="mini-card-img" alt="Карта Таро">
+                            </div>
+                            <div class="mini-card-name" th:text="${cDto.name}">Колесница</div>
+                            <div class="mini-card-pos" th:text="${cDto.direct ? 'Прямая' : 'Перевернутая'}">Прямая</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Модальное окно истории предсказаний -->
+<div id="predictionModal" class="fate-overlay">
+    <div class="fate-modal-card fate-modal-card--wide">
+        <div class="fate-modal-title">Послание Судьбы</div>
+        <div id="modalPredictionText" class="fate-modal-prediction">Загрузка...</div>
+        <button id="closeModalBtn" class="avatar-modal-btn cancel-style">Закрыть</button>
+    </div>
+</div>
+
+<!-- Всплывающее окно выбора из 7 аватарок галереи -->
+<div id="avatarModal" th:if="${currentUser.id.equals(profileUser.id)}" class="fate-overlay">
+    <div class="fate-modal-card">
+        <div class="fate-modal-title">Выберите вашу аватарку</div>
+        <div id="avatarModalGrid" class="avatar-gallery-grid">
+            <div th:each="i : ${#numbers.sequence(1, 7)}" class="avatar-gallery-cell">
+                <img th:src="@{|/images/avatars/avatar${i}.jpg|}"
+                     th:data-avatar-name="|avatars/avatar${i}.jpg|"
+                     alt="Аватар"
+                     class="selectable-avatar-item">
+            </div>
+        </div>
+        <div class="avatar-modal-actions">
+            <button id="closeAvatarModalBtn" class="avatar-modal-btn cancel-style">Отмена</button>
+            <button id="confirmAvatarBtn" class="avatar-modal-btn confirm-style">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<aside class="edge edge--left"><div class="edge__stars" id="leftStarsLayer"></div></aside>
+<aside class="edge edge--right"><div class="edge__stars" id="rightStarsLayer"></div></aside>
+
+<footer class="bottom">
+    <div class="bottom__inner">
+        <button type="button" id="privacyTrigger" class="bottom__privacy">
+            © 2026 FATE PROJECT. Все права защищены.
+        </button>
+        <div class="bottom__mark">Vot takau figna sobachka</div>
+    </div>
+</footer>
+
+<div id="privacyModal" class="sheet">
+    <div class="sheet__box">
+        <button type="button" id="closePrivacyModal" class="sheet__close" aria-label="Закрыть">&times;</button>
+        <h3 class="sheet__title">Политика конфиденциальности</h3>
+        <div class="sheet__body">
+            <p>
+                <strong>1. Защита данных и анонимность</strong><br>
+                Все ваши запросы и история раскладов строго конфиденциальны.
+                Данные не передаются третьим лицам и не используются в рекламных целях.
+            </p>
+
+            <p>
+                <strong>2. Обработка запросов</strong><br>
+                Текст вашего вопроса обрабатывается автоматически исключительно
+                для формирования ответа. Напрямую с вашими ситуациями никто не работает,
+                их обрабатывает локальное ИИ.
+            </p>
+
+            <p>
+                <strong>3. Безопасность аккаунта</strong><br>
+                Персональные данные авторизованных пользователей
+                (email, пароли, история) хранятся в защищённом виде.
+            </p>
+
+            <p><strong>4. Модерация и жалобы</strong><br>
+                Все публикации и комментарии проходят модерацию. Если вы заметили нарушение правил, вы можете скрыть автора из своей ленты или отправить жалобу через меню поста. Администраторы рассматривают каждое обращение и вправе удалить нарушающую публикацию или ограничить доступ к аккаунту.</p>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/profile.js}"></script>
+</body>
+</html>

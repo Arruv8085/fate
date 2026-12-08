@@ -1,0 +1,582 @@
+/* =========================================================
+   FATE — Balanced Centered Editorial Profile
+   ========================================================= */
+
+.profile-shell {
+    max-width: 820px;
+    padding-top: 52px;
+    padding-bottom: 110px;
+}
+
+/* =========================================================
+   1. ЦЕНТРИРОВАННАЯ ШАПКА ПРОФИЛЯ
+   ========================================================= */
+.profile-header-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-bottom: 36px;
+    margin-bottom: 36px;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.profile-avatar-zone {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid rgba(232, 192, 122, 0.5);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    margin-bottom: 22px;
+    cursor: default;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.profile-avatar-zone.is-editable {
+    cursor: pointer;
+}
+
+.profile-avatar-zone.is-editable:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.profile-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.profile-avatar-zone.is-editable:hover .profile-avatar-img {
+    transform: scale(1.05);
+}
+
+.profile-avatar-hint {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 7, 19, 0.74);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.profile-avatar-zone.is-editable:hover .profile-avatar-hint {
+    opacity: 1;
+}
+
+.profile-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.profile-eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+}
+
+.profile-name {
+    font-family: var(--font-serif);
+    font-size: clamp(36px, 4.8vw, 48px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.profile-email {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--text-3);
+}
+
+/* Аккуратная горизонтальная линейка статистики */
+.stats-grid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 26px;
+    padding: 16px 12px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.stat-card {
+    position: relative;
+    text-align: center;
+    padding: 0 24px;
+}
+
+.stat-card:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 15%;
+    height: 70%;
+    width: 1px;
+    background: var(--line);
+}
+
+.stat-value {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--text);
+}
+
+.stat-value--date {
+    font-size: 19px;
+    color: var(--text-2);
+}
+
+.stat-label {
+    margin-top: 4px;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+
+/* Кнопка выхода или подписки */
+.profile-actions-row {
+    margin-top: 20px;
+}
+
+.profile-text-action {
+    position: relative;
+    display: inline-block;
+    padding: 4px 0;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    transition: color 0.25s ease;
+}
+
+.profile-text-action::after {
+    content: "";
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transition: left 0.28s ease, right 0.28s ease;
+}
+
+.profile-text-action:hover {
+    color: var(--text);
+}
+
+.profile-text-action:hover::after {
+    left: 0;
+    right: 0;
+}
+
+.profile-text-action.following-active {
+    color: var(--violet);
+}
+
+.profile-text-action--muted {
+    color: var(--text-3);
+}
+
+.profile-text-action--muted:hover {
+    color: #fda4af;
+}
+
+body.light-theme .profile-text-action--muted:hover {
+    color: #be123c;
+}
+
+/* =========================================================
+   2. ВКЛАДКИ (СТЕНА / РЕПОСТЫ / ИСТОРИЯ ГАДАНИЙ)
+   ========================================================= */
+.profile-tabs-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    padding-bottom: 12px;
+    margin: 0 auto 36px;
+    max-width: 640px;
+    border-bottom: 1px solid var(--line);
+}
+
+.profile-tab-btn {
+    position: relative;
+    padding: 4px 0;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    transition: color 0.25s ease;
+}
+
+.profile-tab-btn::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -13px;
+    height: 1.5px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-tab-btn:hover {
+    color: var(--text-2);
+}
+
+.profile-tab-btn.active-tab {
+    color: var(--gold);
+}
+
+.profile-tab-btn.active-tab::after {
+    transform: scaleX(1);
+}
+
+/* =========================================================
+   3. КОНТЕНТ ВКЛАДОК (СТРОГО ПО ЦЕНТРУ ПОД ВКЛАДКАМИ)
+   ========================================================= */
+.tab-content-block {
+    display: none;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.tab-content-block.active-block {
+    display: block;
+    animation: tabFadeIn 0.3s ease;
+}
+
+@keyframes tabFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.history-title {
+    display: none;
+}
+
+.history-empty {
+    text-align: center;
+    padding: 48px 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 21px;
+    color: var(--text-3);
+}
+
+.instagram-grid-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.post-card-mystic {
+    padding: 0 0 28px 0;
+    margin-bottom: 28px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid var(--line) !important;
+}
+
+.post-card-mystic:last-child {
+    border-bottom: none !important;
+}
+
+.repost-author-tag {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    margin-bottom: 8px;
+}
+
+.instagram-grid-text {
+    font-size: 17.5px;
+    line-height: 1.72;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 14px;
+}
+
+.instagram-grid-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-3);
+}
+
+.fate-interaction-img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    filter: grayscale(100%) opacity(0.5);
+}
+
+body.light-theme .fate-interaction-img {
+    filter: invert(25%) sepia(60%) saturate(1800%) hue-rotate(245deg) brightness(55%) opacity(0.5);
+}
+
+/* =========================================================
+   4. ИСТОРИЯ ГАДАНИЙ
+   ========================================================= */
+.history-item {
+    padding: 0 0 32px 0;
+    margin-bottom: 32px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid var(--line) !important;
+    cursor: pointer;
+}
+
+.history-item:last-child {
+    border-bottom: none !important;
+}
+
+.history-item:hover .history-question {
+    color: var(--gold);
+}
+
+.history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.sphere-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.history-date {
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.history-question {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text);
+    margin-bottom: 20px;
+    transition: color 0.25s ease;
+}
+
+.history-cards-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.mini-tarot-card {
+    width: 112px;
+    text-align: center;
+}
+
+.mini-card-frame {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(232, 192, 122, 0.32);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.history-item:hover .mini-card-frame {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.mini-card-frame.is-reversed img {
+    transform: rotate(180deg);
+}
+
+.mini-card-img {
+    width: 100%;
+    aspect-ratio: 140 / 230;
+    object-fit: cover;
+    display: block;
+}
+
+.mini-card-name {
+    margin-top: 8px;
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    color: var(--text);
+}
+
+.mini-card-pos {
+    margin-top: 2px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+
+/* =========================================================
+   5. МОДАЛЬНЫЕ ОКНА
+   ========================================================= */
+.fate-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    padding: 20px;
+    background: rgba(8, 7, 19, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    justify-content: center;
+    align-items: center;
+}
+.fate-modal-card {
+    width: min(500px, 100%);
+    padding: 36px 38px;
+    border-radius: 14px;
+    border: 1px solid rgba(232, 192, 122, 0.35);
+    background: var(--ink-2);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    text-align: center;
+}
+.fate-modal-card--wide {
+    width: min(660px, 100%);
+}
+.fate-modal-title {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--gold);
+    margin-bottom: 22px;
+}
+.fate-modal-prediction {
+    font-size: 16.5px;
+    line-height: 1.8;
+    color: var(--text-2);
+    max-height: 58vh;
+    overflow-y: auto;
+    padding-right: 8px;
+    margin-bottom: 28px;
+    text-align: left;
+    white-space: pre-line;
+}
+.avatar-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+}
+.avatar-gallery-cell {
+    aspect-ratio: 1 / 1;
+}
+.selectable-avatar-item {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1.5px solid var(--line-2);
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.selectable-avatar-item:hover {
+    transform: scale(1.04);
+    border-color: var(--gold);
+}
+.selectable-avatar-item.selected-avatar {
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(232, 192, 122, 0.45);
+    transform: scale(1.05);
+}
+.avatar-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+}
+.avatar-modal-btn {
+    padding: 6px 2px;
+    border: none !important;
+    background: transparent !important;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+}
+.avatar-modal-btn.cancel-style {
+    color: var(--text-3);
+}
+.avatar-modal-btn.cancel-style:hover {
+    color: var(--text);
+}
+.avatar-modal-btn.confirm-style {
+    color: var(--gold);
+    border-bottom: 1px solid var(--gold) !important;
+}
+.avatar-modal-btn.confirm-style:hover {
+    color: var(--text);
+}
+@media (max-width: 640px) {
+    .stats-grid {
+        flex-wrap: wrap;
+        gap: 16px 0;
+    }
+    .stat-card {
+        width: 50%;
+        padding: 0 10px;
+    }
+    .stat-card:nth-child(2)::after {
+        display: none;
+    }
+    .profile-tabs-nav {
+        gap: 20px;
+    }
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FATE</title>
+  <meta name="_csrf" th:content="${_csrf != null ? _csrf.token : ''}"/>
+  <meta name="_csrf_header" th:content="${_csrf != null ? _csrf.headerName : ''}"/>
+
+  <!-- Настройки для установки приложения на рабочий стол (PWA) -->
+  <link rel="manifest" th:href="@{/manifest.json}">
+  <meta name="theme-color" content="#080713">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FATE">
+  <link rel="apple-touch-icon" th:href="@{/images/defavatar.png}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/main.css}">
+  <link rel="stylesheet" th:href="@{/css/feed.css}">
+</head>
+
+<body>
+
+<div class="bg">
+  <div class="bg__noise"></div>
+  <div class="bg__orb bg__orb--1"></div>
+  <div class="bg__orb bg__orb--2"></div>
+</div>
+
+<header class="topbar">
+  <a th:href="@{/main}" class="topbar__logo">FATE</a>
+
+  <nav class="topbar__nav">
+    <a th:href="@{/main}" class="topbar__link">Главная</a>
+    <a th:href="@{/feed}" class="topbar__link">Лента</a>
+    <a th:href="@{/divination}" class="topbar__link">Гадание</a>
+    <a th:href="@{/encyclopedia}" class="topbar__link">Справочник</a>
+    <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin}" class="topbar__link">Админ</a>
+  </nav>
+
+
+  <div class="topbar__side">
+    <button class="mode" id="themeBtn" aria-label="Сменить тему"></button>
+    <a th:href="@{/profile}" class="account" title="Личный кабинет">
+            <span class="account__avatar" id="avatarFrame">
+                <img th:src="@{'/images/' + ${currentUser != null ? currentUser.avatarPath : 'defavatar.png'}}"
+                     alt="Аватар"
+                     class="account__img"
+                     id="navbarAvatarImg">
+                <span class="account__letter"
+                      th:text="${username != null && !username.isEmpty()} ? ${#strings.substring(username,0,1).toUpperCase()} : 'U'">U</span>
+            </span>
+    </a>
+    <a th:if="${session.userRole == 'ADMIN'}" th:href="@{/admin}" class="topbar__admin">Админ</a>
+  </div>
+</header>
+
+<main class="shell chronicle-shell">
+
+  <section class="chronicle-head">
+    <div>
+      <div class="intro__tag">
+        <span></span>
+        Рекомендации
+      </div>
+      <h1 class="chronicle-head__title">
+        Лента
+      </h1>
+    </div>
+
+    <div class="chronicle-tabs" role="tablist">
+      <button type="button" class="chronicle-tab is-active" data-feed-filter="all">Рекомендации</button>
+      <button type="button" class="chronicle-tab" data-feed-filter="following">Мои подписки</button>
+    </div>
+  </section>
+
+  <!-- Открытый журнальный композер (строго одна кнопка публикации) -->
+  <section class="editorial-composer" th:if="${currentUser != null}">
+    <form th:action="@{/posts/create}"
+          method="post"
+          enctype="multipart/form-data"
+          id="createPostForm"
+          class="editorial-composer__form">
+      <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+      <div class="editorial-composer__main">
+        <img th:src="@{'/images/' + ${currentUser.avatarPath != null ? currentUser.avatarPath : 'defavatar.png'}}"
+             alt="Аватар"
+             class="editorial-composer__avatar">
+
+        <div class="editorial-composer__fields">
+                    <textarea id="content"
+                              name="content"
+                              class="editorial-composer__input"
+                              rows="2"
+                              maxlength="1200"
+                              placeholder="Поделись своими мыслями тут..."
+                              required></textarea>
+
+          <div class="composer-preview" id="imagePreviewBox" style="display: none;">
+            <img id="imagePreviewImg" src="" alt="Предпросмотр">
+            <button type="button" id="removeImageBtn" class="composer-preview__remove" title="Убрать фото">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="editorial-composer__bar">
+        <div class="editorial-composer__tools">
+          <input type="file"
+                 id="postImageInput"
+                 name="image"
+                 accept="image/png, image/jpeg, image/webp"
+                 hidden>
+          <button type="button" id="triggerImageBtn" class="tool-attach-btn" title="Добавить изображение">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+            <span>Фото +</span>
+          </button>
+          <span class="composer-limit" id="postCharCount">0 / 1200</span>
+        </div>
+
+        <button type="submit" class="publish-link-btn">
+          <span>Опубликовать</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+
+  <section class="chronicle-stream" id="feedStream">
+    <div th:if="${#lists.isEmpty(posts)}" class="chronicle-empty">
+      <p>Оставьте первую запись на этой странице.</p>
+    </div>
+
+    <div id="emptyFollowingState" class="chronicle-empty" style="display: none;">
+      <p>Вы пока ни на кого не подписаны или у авторов нет новых записей.</p>
+    </div>
+
+    <article th:each="post : ${posts}"
+             th:if="${post != null}"
+             class="thread-entry"
+             th:id="'post-' + ${post.id}"
+             th:data-following="${post.followingAuthor}">
+
+      <div class="thread-entry__rail">
+        <a th:href="@{/profile(id=${post.authorId})}" class="thread-entry__avatar">
+          <img th:src="@{'/images/' + ${post.authorAvatarPath != null && !post.authorAvatarPath.isEmpty() ? post.authorAvatarPath : 'defavatar.png'}}"
+               alt="Аватар">
+        </a>
+        <span class="thread-entry__line"></span>
+      </div>
+
+      <div class="thread-entry__content">
+        <header class="thread-entry__head">
+          <div class="thread-entry__author-group">
+            <a th:href="@{/profile(id=${post.authorId})}"
+               class="thread-entry__name"
+               th:text="${post.authorName}">Имя</a>
+
+            <button th:if="${currentUser != null && post.authorId != null && !currentUser.id.equals(post.authorId)}"
+                    type="button"
+                    class="follow-tag"
+                    th:classappend="${post.followingAuthor} ? 'is-following' : ''"
+                    th:onclick="'toggleFollow(' + ${post.authorId} + ', this)'"
+                    th:text="${post.followingAuthor} ? 'Вы подписаны' : 'Подписаться'">
+            </button>
+
+            <time class="thread-entry__date"
+                  th:text="${post.createdAt != null} ? ${#strings.toString(post.createdAt).substring(0,10)} : 'Сегодня'">Дата</time>
+          </div>
+
+          <div class="entry-menu"
+               th:if="${currentUser != null && post.authorId != null && !currentUser.id.equals(post.authorId)}">
+            <button type="button" class="entry-menu__trigger" aria-label="Действия">⋮</button>
+            <div class="entry-menu__dropdown">
+              <button type="button"
+                      class="entry-menu__item entry-menu__item--warn"
+                      th:data-post-id="${post.id}"
+                      th:data-author-id="${post.authorId}"
+                      th:data-author-name="${post.authorName}"
+                      onclick="openReportModal(this)">
+                Пожаловаться
+              </button>
+              <button type="button"
+                      class="entry-menu__item"
+                      th:onclick="'hideAuthor(' + ${post.authorId} + ')'">
+                Скрыть автора
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="thread-entry__text" th:text="${post.content}">Текст публикации...</div>
+
+        <div class="thread-entry__media" th:if="${post.imagePath != null and !post.imagePath.isEmpty()}">
+          <img th:src="@{'/uploads/posts/' + ${post.imagePath}}"
+               alt="Изображение к посту"
+               class="lightbox-trigger">
+        </div>
+
+
+        <div class="thread-entry__actions">
+          <button type="button"
+                  class="action-chip"
+                  th:classappend="${post.likedByCurrentUser} ? 'is-liked' : ''"
+                  th:onclick="'toggleLike(' + ${post.id} + ', this)'">
+            <img th:src="@{/images/heart-icon.png}" alt="Лайк">
+            <span class="like-count-value" th:text="${post.likesCount}">0</span>
+          </button>
+
+          <button type="button"
+                  class="action-chip"
+                  th:classappend="${post.sharesCount > 0} ? 'is-shared' : ''"
+                  th:onclick="'sendShare(' + ${post.id} + ', this)'">
+            <img th:src="@{/images/share-icon.png}" alt="Репост">
+            <span class="share-count-value" th:text="${post.sharesCount}">0</span>
+          </button>
+
+          <button type="button" class="replies-toggle" onclick="toggleRepliesDrawer(this)">
+            <span>Комментарии</span>
+
+            <span class="replies-counter" th:text="${post.comments != null ? post.comments.size() : 0}">0</span>
+            <svg class="replies-toggle__arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="thread-replies">
+          <div th:id="'comments-flow-' + ${post.id}" class="thread-replies__list">
+            <div th:each="comment : ${post.comments}" class="reply-node">
+              <img th:src="@{'/images/' + ${comment.authorAvatarPath != null && !comment.authorAvatarPath.isEmpty() ? comment.authorAvatarPath : 'defavatar.png'}}"
+                   alt="Аватар"
+                   class="reply-node__avatar">
+              <div class="reply-node__body">
+                <span class="reply-node__author" th:text="${comment.authorName}">Автор</span>
+                <p class="reply-node__text" th:text="${comment.content}">Текст</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reply-composer" th:if="${currentUser != null}">
+            <input type="text"
+                   th:id="'comment-in-' + ${post.id}"
+                   class="reply-composer__input"
+                   placeholder="Написать комментарий...">
+            <button type="button" class="reply-composer__btn comment-send-submit">Отправить</button>
+          </div>
+
+        </div>
+      </div>
+    </article>
+  </section>
+
+</main>
+
+<div id="reportModalOverlay" class="report-backdrop">
+  <div class="report-sheet" role="dialog" aria-modal="true">
+    <button type="button" id="closeReportBtn" class="report-sheet__close" aria-label="Закрыть">&times;</button>
+
+    <span class="report-sheet__eyebrow">Причина жалобы</span>
+    <h3 class="report-sheet__title">Жалоба на <em id="reportTargetName">пользователя</em></h3>
+
+    <form id="reportForm" class="report-form">
+      <input type="hidden" id="reportPostId" name="postId">
+      <input type="hidden" id="reportAuthorId" name="authorId">
+
+      <div class="report-reasons">
+        <label class="report-reason">
+          <input type="radio" name="reason" value="SPAM" checked>
+          <span>Спам или навязчивая реклама</span>
+        </label>
+        <label class="report-reason">
+          <input type="radio" name="reason" value="HARASSMENT">
+          <span>Оскорбления и агрессия</span>
+        </label>
+        <label class="report-reason">
+          <input type="radio" name="reason" value="INAPPROPRIATE">
+          <span>Недопустимый контент</span>
+        </label>
+        <label class="report-reason">
+          <input type="radio" name="reason" value="OTHER">
+          <span>Другая причина</span>
+        </label>
+      </div>
+
+      <textarea id="reportComment"
+                name="details"
+                class="report-textarea"
+                rows="2"
+                placeholder="Дополнительный комментарий (необязательно)..."></textarea>
+
+      <div class="report-actions">
+        <button type="button" id="cancelReportBtn" class="report-btn-ghost">Отмена</button>
+        <button type="submit" class="report-btn-submit">Отправить жалобу</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="imageLightbox" class="lightbox-backdrop">
+  <button type="button" id="closeLightboxBtn" class="lightbox-close" aria-label="Закрыть">&times;</button>
+  <img id="lightboxImg" src="" alt="Просмотр изображения">
+</div>
+
+<div id="fateToast" class="fate-toast"></div>
+
+<aside class="edge edge--left"><div class="edge__stars" id="leftStarsLayer"></div></aside>
+<aside class="edge edge--right"><div class="edge__stars" id="rightStarsLayer"></div></aside>
+
+<footer class="bottom">
+  <div class="bottom__inner">
+    <button type="button" id="privacyTrigger" class="bottom__privacy">
+      © 2026 FATE PROJECT. Все права защищены.
+    </button>
+    <div class="bottom__mark">Vot takau figna sobachka</div>
+  </div>
+</footer>
+
+<div id="privacyModal" class="sheet">
+  <div class="sheet__box">
+    <button type="button" id="closePrivacyModal" class="sheet__close" aria-label="Закрыть">&times;</button>
+    <h3 class="sheet__title">Политика конфиденциальности</h3>
+    <div class="sheet__body">
+      <p>
+        <strong>1. Защита данных и анонимность</strong><br>
+        Все ваши запросы и история раскладов строго конфиденциальны.
+        Данные не передаются третьим лицам и не используются в рекламных целях.
+      </p>
+
+      <p>
+        <strong>2. Обработка запросов</strong><br>
+        Текст вашего вопроса обрабатывается автоматически исключительно
+        для формирования ответа. Напрямую с вашими ситуациями никто не работает,
+        их обрабатывает локальное ИИ.
+      </p>
+
+      <p>
+        <strong>3. Безопасность аккаунта</strong><br>
+        Персональные данные авторизованных пользователей
+        (email, пароли, история) хранятся в защищённом виде.
+      </p>
+
+      <p><strong>4. Модерация и жалобы</strong><br>
+        Все публикации и комментарии проходят модерацию. Если вы заметили нарушение правил, вы можете скрыть автора из своей ленты или отправить жалобу через меню поста. Администраторы рассматривают каждое обращение и вправе удалить нарушающую публикацию или ограничить доступ к аккаунту.</p>
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/feed.js}"></script>
+</body>
+</html>

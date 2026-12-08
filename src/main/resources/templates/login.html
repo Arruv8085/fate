@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FATE — Врата Арканов</title>
+
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="theme-color" content="#080713">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FATE">
+    <link rel="apple-touch-icon" th:href="@{/images/defavatar.png}">
+
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+
+<div class="bg"></div>
+
+
+<header class="auth-topbar">
+    <a th:href="@{/main}" class="topbar__logo">FATE</a>
+    <button class="mode" id="themeBtn" aria-label="Сменить тему"></button>
+</header>
+
+<main class="auth-wrapper">
+    <!-- Интерактивный веер из 3 настоящих карт Таро -->
+    <div class="auth-fan" aria-hidden="true">
+        <img th:src="@{/images/cards/0.png}" alt="" class="auth-fan__card auth-fan__card--left">
+        <img th:src="@{/images/cards/17.png}" alt="" class="auth-fan__card auth-fan__card--center">
+        <img th:src="@{/images/cards/19.png}" alt="" class="auth-fan__card auth-fan__card--right">
+    </div>
+
+    <div class="auth-header">
+
+        <h1 class="main-title">Fate</h1>
+        <p class="main-subtitle">Узнай свою судьбу</p>
+    </div>
+
+    <div class="auth-frame">
+        <div class="auth-tabs">
+            <button type="button" class="tab-toggle active" id="mode-login">Вход</button>
+            <button type="button" class="tab-toggle" id="mode-register">Регистрация</button>
+        </div>
+
+        <div id="message-box" class="message-box"></div>
+
+        <form id="auth-form" novalidate>
+            <div class="form-group hide-field" id="field-username">
+                <label for="username">Логин</label>
+                <input type="text" id="username" placeholder="Ваш логин">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Электронная почта</label>
+                <input type="email" id="email" placeholder="Ваша почта" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" placeholder="Ваш пароль" required minlength="8">
+                    <button type="button" class="password-toggle" id="password-toggle" aria-label="Показать пароль"></button>
+                </div>
+                <div id="password-error" class="field-error-message">Пароль должен содержать не менее 8 символов</div>
+            </div>
+
+            <div class="auth-submit-row">
+                <button type="submit" class="btn-action" id="submit-btn">Войти</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+
+<div id="authLoader" class="auth-loader-overlay">
+    <div class="loader-content">
+        <div class="mystic-spinner"></div>
+        <div id="authLoaderTitle" class="loader-title">Вход в аккаунт...</div>
+        <div id="authLoaderSubtitle" class="loader-subtitle">Пожалуйста, подождите.</div>
+    </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/login.js}"></script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+/* =========================================================
+   FATE — Creative Tarot Editorial Auth (Zero Circles, Zero Lag)
+   ========================================================= */
+
+.bg__orb,
+.bg__orb--1,
+.bg__orb--2,
+.bg__noise {
+    display: none !important;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-x: hidden;
+}
+
+.auth-topbar {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+/* =========================================================
+   ЦЕНТРАЛЬНАЯ КОЛОНКА + ВЕЕР ИЗ 3 КАРТ ТАРО
+   ========================================================= */
+.auth-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 410px;
+    margin: auto;
+    padding: 4px 24px 48px;
+}
+
+.auth-fan {
+    position: relative;
+    height: 112px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.auth-fan__card {
+    position: absolute;
+    bottom: 0;
+    width: 64px;
+    aspect-ratio: 140 / 230;
+    object-fit: cover;
+    border-radius: 7px;
+    border: 1px solid rgba(232, 192, 122, 0.5);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.auth-fan__card--left {
+    transform: translateX(-38px) translateY(8px) rotate(-15deg);
+    opacity: 0.78;
+}
+
+.auth-fan__card--center {
+    z-index: 2;
+    transform: translateY(-2px);
+    border-color: var(--gold);
+}
+
+.auth-fan__card--right {
+    transform: translateX(38px) translateY(8px) rotate(15deg);
+    opacity: 0.78;
+}
+
+.auth-wrapper:hover .auth-fan__card--left {
+    transform: translateX(-48px) translateY(5px) rotate(-20deg);
+}
+
+.auth-wrapper:hover .auth-fan__card--center {
+    transform: translateY(-8px) scale(1.03);
+}
+
+.auth-wrapper:hover .auth-fan__card--right {
+    transform: translateX(48px) translateY(5px) rotate(20deg);
+}
+
+/* Заголовок */
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-eyebrow {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+}
+
+.main-title {
+    font-family: var(--font-serif);
+    font-size: clamp(64px, 10vw, 84px);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--text);
+}
+
+.main-subtitle {
+    margin-top: 8px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 19px;
+    color: var(--text-3);
+}
+
+.auth-frame {
+    width: 100%;
+    padding: 0;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transition: opacity 0.25s ease;
+}
+
+/* =========================================================
+   ВКЛАДКИ: ВХОД / РЕГИСТРАЦИЯ
+   ========================================================= */
+.auth-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    padding-bottom: 12px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+}
+
+.tab-toggle {
+    position: relative;
+    padding: 4px 0;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.tab-toggle::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -13px;
+    height: 1.5px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-toggle:hover {
+    color: var(--text-2);
+}
+
+.tab-toggle.active {
+    color: var(--gold);
+}
+
+.tab-toggle.active::after {
+    transform: scaleX(1);
+}
+
+/* =========================================================
+   ПОЛЯ ВВОДА
+   ========================================================= */
+.message-box {
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+    min-height: 20px;
+    margin-bottom: 14px;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 22px;
+    position: relative;
+    opacity: 1;
+    max-height: 110px;
+    transition: opacity 0.25s ease, max-height 0.25s ease, margin 0.25s ease;
+}
+
+.form-group.hide-field {
+    opacity: 0 !important;
+    max-height: 0 !important;
+    margin-bottom: 0 !important;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    transition: color 0.2s ease;
+}
+
+.form-group:focus-within label {
+    color: var(--gold);
+}
+
+.form-group input {
+    width: 100%;
+    padding: 9px 0;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--line-2) !important;
+    border-radius: 0 !important;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 20px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.form-group input::placeholder {
+    font-style: italic;
+    color: var(--text-3);
+}
+
+.form-group input:focus {
+    border-bottom-color: var(--gold) !important;
+}
+
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 1000px transparent inset;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* =========================================================
+   ГЛАЗИК ПАРОЛЯ И ОШИБКИ
+   ========================================================= */
+.password-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    padding-right: 36px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 6px;
+    width: 18px;
+    height: 10px;
+    background: transparent;
+    border: 1.5px solid var(--text-3);
+    border-radius: 50% / 100% 100% 0 0;
+    transform: rotate(180deg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s ease;
+}
+
+.password-toggle::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--text-3);
+    border-radius: 50%;
+}
+
+.form-group:focus-within .password-toggle,
+.password-toggle:hover {
+    border-color: var(--gold);
+}
+
+.form-group:focus-within .password-toggle::after,
+.password-toggle:hover::after {
+    background-color: var(--gold);
+}
+
+.password-toggle.hidden-mode::before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 1.5px;
+    background: var(--gold);
+    transform: rotate(45deg);
+}
+
+.field-error-message {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: #fda4af;
+    display: none;
+}
+
+body.light-theme .field-error-message {
+    color: #be123c;
+}
+
+.field-error-message.show-error {
+    display: block;
+}
+
+/* =========================================================
+   КНОПКА ОТПРАВКИ
+   ========================================================= */
+.auth-submit-row {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.btn-action {
+    position: relative;
+    display: inline-block;
+    padding: 8px 4px;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    cursor: pointer;
+    transition: color 0.25s ease;
+}
+
+.btn-action::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--gold);
+    transform: scaleX(0.45);
+    transform-origin: center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-action:hover:not(:disabled) {
+    color: var(--text);
+}
+
+.btn-action:hover:not(:disabled)::after {
+    transform: scaleX(1);
+}
+
+.btn-action:disabled {
+    color: var(--text-3);
+    cursor: not-allowed;
+}
+
+
+/* Уведомление после регистрации */
+.auth-notification-zone {
+    text-align: center;
+    padding: 12px 0;
+}
+
+.auth-notification-zone h2 {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--gold);
+    margin-bottom: 14px;
+}
+.auth-notification-zone p {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text-2);
+    margin-bottom: 18px;
+}
+/* =========================================================
+ЛОАДЕР
+========================================================= */
+/* =========================================================
+   ЛОАДЕР (СТРОГИЙ ЖУРНАЛЬНЫЙ МИНИМАЛИЗМ)
+   ========================================================= */
+.auth-loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--ink);
+    text-align: center;
+}
+
+.auth-loader-overlay.active {
+    display: flex !important;
+}
+
+.loader-content {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Тонкая скользящая золотая линия вместо кружка и звёзд */
+.mystic-spinner {
+    position: relative;
+    width: 140px;
+    height: 1px;
+    margin: 0 auto 26px;
+    background: var(--line-2);
+    overflow: hidden;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+}
+
+.mystic-spinner::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 100%;
+    background: var(--gold);
+    animation: editorialLine 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.mystic-spinner::after {
+    display: none;
+}
+
+.loader-title {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.loader-subtitle {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-3);
+}
+
+@keyframes editorialLine {
+    0% {
+        transform: translateX(-110%);
+    }
+    100% {
+        transform: translateX(250%);
+    }
+}
