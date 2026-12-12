@@ -138,14 +138,25 @@ if (authForm) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(bodyData)
         })
-            .then(res => {
-                if (!res.ok) {
-                    return res.json().then(errData => {
-                        throw new Error(errData.ошибка || 'Произошла ошибка при обработке запроса');
-                    });
+            .then(async res => {
+                const text = await res.text();
+                let data = {};
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch (e) {
+                    throw new Error('Сервер вернул некорректный ответ: ' + res.status);
                 }
-                return res.json();
+
+                if (!res.ok) {
+                    const serverError = data.ошибка
+                        || (data.errors && data.errors[0] && data.errors[0].defaultMessage)
+                        || data.message
+                        || ('Ошибка сервера: ' + res.status);
+                    throw new Error(serverError);
+                }
+                return data;
             })
+
             .then(data => {
                 if (!isRegisterTabActive) {
                     localStorage.setItem('fate-user-email', email);

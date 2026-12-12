@@ -129,9 +129,6 @@ class FateApplicationTests {
         adminSession.setAttribute("userEmail", adminEmail);
     }
 
-    // =========================================================================
-    // 1. SMOKE-ТЕСТЫ МАРШРУТОВ И БЕЗОПАСНОСТИ
-    // =========================================================================
 
     @Test
     @DisplayName("Smoke: Контекст Spring Boot успешно загружается")
@@ -146,11 +143,13 @@ class FateApplicationTests {
     }
 
     @Test
-    @DisplayName("Smoke: Страница регистрации /register доступна (HTTP 200)")
-    void registerPageShouldReturnOk() throws Exception {
-        mockMvc.perform(get("/register"))
-                .andExpect(status().isOk());
+    @DisplayName("Smoke: Корневой маршрут / перенаправляет на страницу входа /login")
+    void rootPathShouldRedirectToLogin() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
     }
+
 
     @Test
     @DisplayName("Безопасность: Неавторизованный гость перенаправляется на /login")
@@ -184,16 +183,13 @@ class FateApplicationTests {
     }
 
     @Test
-    @DisplayName("Smoke: Выход из системы перенаправляет на /login")
+    @DisplayName("Smoke: Выход из системы перенаправляет на /login?logout")
     void logoutShouldRedirectToLogin() throws Exception {
         mockMvc.perform(get("/logout").session(userSession))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/login?logout"));
     }
 
-    // =========================================================================
-    // 2. ПРОВЕРКА ВАЛИДНОСТИ ПОЛЕЙ (ДЛИНА, СИМВОЛЫ, ПУСТЫЕ ЗНАЧЕНИЯ)
-    // =========================================================================
 
     @Test
     @DisplayName("Валидация: Логин короче 2 и длиннее 50 символов отклоняется")
@@ -264,10 +260,7 @@ class FateApplicationTests {
         var createdPost = postService.createPost(author.getId(), hugeText);
         assertEquals(1200, createdPost.getContent().length(), "Пост должен быть обрезан ровно до 1200 символов");
     }
-    // =========================================================================
-// 3. ПРОВЕРКА ВОЗВРАЩАЕМЫХ ЗНАЧЕНИЙ ОТДЕЛЬНЫХ ФУНКЦИЙ (СЕРВИСОВ)
-// =========================================================================
-    @Test
+       @Test
     @DisplayName("Функция UserService: Регистрация, верификация токена и аутентификация возвращают корректного User")
     void userServiceLifecycleReturnsExpectedValues() {
         RegistrationRequest req = new RegistrationRequest();

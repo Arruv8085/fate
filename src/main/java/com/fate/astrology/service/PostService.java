@@ -251,8 +251,8 @@ public class PostService {
         }
     }
     public long[] getProfileStats(Long userId) {
-        Long followers = jdbcTemplate.queryForObject("SELECT COUNT() FROM user_follows WHERE following_id = ?", Long.class, userId);
-        Long followings = jdbcTemplate.queryForObject("SELECT COUNT() FROM user_follows WHERE follower_id = ?", Long.class, userId);
+        Long followers = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM user_follows WHERE following_id = ?", Long.class, userId);
+        Long followings = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM user_follows WHERE follower_id = ?", Long.class, userId);
         Long totalLikes = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM post_likes pl JOIN posts p ON pl.post_id = p.id WHERE p.user_id = ?", Long.class, userId);
         return new long[]{

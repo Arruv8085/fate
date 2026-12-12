@@ -60,12 +60,10 @@
 
   <div th:if="${errorMessage}" class="div-error" th:text="${errorMessage}"></div>
 
-  <!-- =========================================================
-       ЭКРАН 1: СОВРЕМЕННЫЙ SPLIT-ЭКРАН НАСТРОЙКИ РАСКЛАДА
-       ========================================================= -->
+
   <section th:if="${result == null}" class="div-studio" id="setupSection">
 
-    <!-- Левая колонка: Типографика и чистая форма -->
+
     <div class="div-studio__left">
       <div class="intro__tag">
         <span></span>
@@ -74,7 +72,7 @@
 
       <h1 class="div-studio__title">
         Спроси<br>
-        <em>у колоды</em>
+        <em>у карт</em>
       </h1>
 
       <form th:action="@{/divination/predict}" method="post" id="divinationForm" class="div-form">
