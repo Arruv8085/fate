@@ -43,7 +43,30 @@ public class PostService {
     public void initFeedTables() {
         try {
             jdbcTemplate.execute("ALTER TABLE posts ADD COLUMN IF NOT EXISTS image_path VARCHAR(255)");
+            jdbcTemplate.execute("ALTER TABLE posts ADD COLUMN IF NOT EXISTS shares_count BIGINT DEFAULT 0");
         } catch (Exception ignored) {}
+
+        jdbcTemplate.execute(
+                "CREATE TABLE IF NOT EXISTS user_follows (" +
+                        "follower_id BIGINT NOT NULL, " +
+                        "following_id BIGINT NOT NULL, " +
+                        "PRIMARY KEY (follower_id, following_id))"
+        );
+
+        jdbcTemplate.execute(
+                "CREATE TABLE IF NOT EXISTS user_hidden_authors (" +
+                        "user_id BIGINT NOT NULL, " +
+                        "hidden_user_id BIGINT NOT NULL, " +
+                        "PRIMARY KEY (user_id, hidden_user_id))"
+        );
+
+        jdbcTemplate.execute(
+                "CREATE TABLE IF NOT EXISTS user_reposts (" +
+                        "user_id BIGINT NOT NULL, " +
+                        "post_id BIGINT NOT NULL, " +
+                        "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+                        "PRIMARY KEY (user_id, post_id))"
+        );
 
         jdbcTemplate.execute(
                 "CREATE TABLE IF NOT EXISTS post_reports (" +
@@ -63,10 +86,15 @@ public class PostService {
                         "setting_value VARCHAR(255))"
         );
 
-        jdbcTemplate.update(
-                "INSERT INTO app_settings (setting_key, setting_value) VALUES ('max_post_length', '1200') " +
-                        "ON CONFLICT (setting_key) DO NOTHING"
+        Integer settingsCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM app_settings WHERE setting_key = 'max_post_length'",
+                Integer.class
         );
+        if (settingsCount == null || settingsCount == 0) {
+            jdbcTemplate.update(
+                    "INSERT INTO app_settings (setting_key, setting_value) VALUES ('max_post_length', '1200')"
+            );
+        }
     }
 
     public int getMaxPostLength() {
@@ -83,11 +111,16 @@ public class PostService {
 
     public void setMaxPostLength(int maxLength) {
         int safeLen = Math.max(100, Math.min(10000, maxLength));
-        jdbcTemplate.update(
-                "INSERT INTO app_settings (setting_key, setting_value) VALUES ('max_post_length', ?) " +
-                        "ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value",
+        int updated = jdbcTemplate.update(
+                "UPDATE app_settings SET setting_value = ? WHERE setting_key = 'max_post_length'",
                 String.valueOf(safeLen)
         );
+        if (updated == 0) {
+            jdbcTemplate.update(
+                    "INSERT INTO app_settings (setting_key, setting_value) VALUES ('max_post_length', ?)",
+                    String.valueOf(safeLen)
+            );
+        }
     }
 
     public Post createPost(Long userId, String content) {
@@ -184,10 +217,10 @@ public class PostService {
 
         if (count == null || count == 0) {
             jdbcTemplate.update("INSERT INTO user_reposts (user_id, post_id) VALUES (?, ?)", userId, postId);
-            jdbcTemplate.update("UPDATE posts SET shares_count = shares_count + 1 WHERE id = ?", postId);
+            jdbcTemplate.update("UPDATE posts SET shares_count = COALESCE(shares_count, 0) + 1 WHERE id = ?", postId);
         } else {
             jdbcTemplate.update("DELETE FROM user_reposts WHERE user_id = ? AND post_id = ?", userId, postId);
-            jdbcTemplate.update("UPDATE posts SET shares_count = GREATEST(0, shares_count - 1) WHERE id = ?", postId);
+            jdbcTemplate.update("UPDATE posts SET shares_count = GREATEST(0, COALESCE(shares_count, 0) - 1) WHERE id = ?", postId);
         }
 
         String selectSql = "SELECT COALESCE(shares_count, 0) FROM posts WHERE id = ?";
@@ -207,10 +240,8 @@ public class PostService {
 
     public boolean toggleFollow(Long followerId, Long followingId) {
         if (followerId.equals(followingId)) return false;
-
         String checkSql = "SELECT COUNT(*) FROM user_follows WHERE follower_id = ? AND following_id = ?";
         Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, followerId, followingId);
-
         if (count != null && count > 0) {
             jdbcTemplate.update("DELETE FROM user_follows WHERE follower_id = ? AND following_id = ?", followerId, followingId);
             return false;
@@ -219,20 +250,17 @@ public class PostService {
             return true;
         }
     }
-
     public long[] getProfileStats(Long userId) {
-        Long followers = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM user_follows WHERE following_id = ?", Long.class, userId);
-        Long followings = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM user_follows WHERE follower_id = ?", Long.class, userId);
+        Long followers = jdbcTemplate.queryForObject("SELECT COUNT() FROM user_follows WHERE following_id = ?", Long.class, userId);
+        Long followings = jdbcTemplate.queryForObject("SELECT COUNT() FROM user_follows WHERE follower_id = ?", Long.class, userId);
         Long totalLikes = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM post_likes pl JOIN posts p ON pl.post_id = p.id WHERE p.user_id = ?", Long.class, userId);
-
         return new long[]{
                 followers != null ? followers : 0,
                 followings != null ? followings : 0,
                 totalLikes != null ? totalLikes : 0
         };
     }
-
     public CommentDto addComment(Long postId, Long userId, String content) {
         Post post = postRepository.findById(postId).orElseThrow(() -> new RuntimeException("Post not found"));
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
