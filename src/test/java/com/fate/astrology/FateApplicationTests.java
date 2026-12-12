@@ -143,13 +143,12 @@ class FateApplicationTests {
     }
 
     @Test
-    @DisplayName("Smoke: Корневой маршрут / перенаправляет на страницу входа /login")
-    void rootPathShouldRedirectToLogin() throws Exception {
-        mockMvc.perform(get("/"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+    @DisplayName("Smoke: Публичный API гороскопов /api/zodiac/ARIES возвращает прогноз (HTTP 200)")
+    void zodiacApiShouldReturnPrediction() throws Exception {
+        mockMvc.perform(get("/api/zodiac/ARIES"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prediction").value("Благоприятный день для новых начинаний."));
     }
-
 
     @Test
     @DisplayName("Безопасность: Неавторизованный гость перенаправляется на /login")
